@@ -136,6 +136,7 @@ class CoffeeTracker {
                     <div class="coffee-details">
                         <div class="coffee-type">${coffee.type}</div>
                         <div class="coffee-size">${coffee.size}</div>
+                        <div class="coffee-caffeine">${CoffeeUtils.estimateCaffeine(coffee.type, coffee.size)} mg caffeine</div>
                         ${coffee.notes ? `<div class="coffee-notes">"${coffee.notes}"</div>` : ''}
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
@@ -151,16 +152,29 @@ class CoffeeTracker {
         const totalCups = this.coffeeData.length;
         document.getElementById('totalCups').textContent = totalCups;
 
+        // Calculate today's caffeine
+        const todaysCoffee = this.getTodaysCoffee();
+        const caffeineToday = todaysCoffee.reduce((sum, coffee) => 
+            sum + CoffeeUtils.estimateCaffeine(coffee.type, coffee.size), 0);
+        document.getElementById('caffeineToday').textContent = caffeineToday + ' mg';
+
         // Calculate average per day
         if (totalCups === 0) {
             document.getElementById('avgPerDay').textContent = '0';
             document.getElementById('favoriteType').textContent = '-';
+            document.getElementById('avgCaffeinePerDay').textContent = '0 mg';
             return;
         }
 
         const dates = [...new Set(this.coffeeData.map(coffee => coffee.date))];
         const avgPerDay = (totalCups / dates.length).toFixed(1);
         document.getElementById('avgPerDay').textContent = avgPerDay;
+
+        // Calculate average caffeine per day across all history
+        const totalCaffeine = this.coffeeData.reduce((sum, coffee) =>
+            sum + CoffeeUtils.estimateCaffeine(coffee.type, coffee.size), 0);
+        const avgCaffeinePerDay = Math.round(totalCaffeine / dates.length);
+        document.getElementById('avgCaffeinePerDay').textContent = avgCaffeinePerDay + ' mg';
 
         // Find favorite coffee type
         const typeCount = {};
