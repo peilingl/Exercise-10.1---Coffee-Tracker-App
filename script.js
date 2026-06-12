@@ -1,6 +1,7 @@
 class CoffeeTracker {
     constructor() {
         this.coffeeData = JSON.parse(localStorage.getItem('coffeeData')) || [];
+        this.editingId = null;
         this.init();
     }
 
@@ -29,18 +30,39 @@ class CoffeeTracker {
         // Coffee form submission
         document.getElementById('coffeeForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            this.addCoffee();
+            this.saveCoffee();
         });
     }
 
     showAddForm() {
+        this.editingId = null;
+        document.getElementById('formTitle').textContent = 'Add a Coffee';
+        document.getElementById('submitBtn').textContent = 'Add Coffee';
         document.getElementById('addCoffeeForm').style.display = 'block';
         document.getElementById('addCoffeeForm').scrollIntoView({ behavior: 'smooth' });
         this.setCurrentTime();
     }
 
+    showEditForm(id) {
+        const coffee = this.coffeeData.find(c => c.id === id);
+        if (!coffee) return;
+
+        this.editingId = id;
+        document.getElementById('formTitle').textContent = 'Edit Coffee Entry';
+        document.getElementById('submitBtn').textContent = 'Save Changes';
+
+        document.getElementById('coffeeType').value = coffee.type;
+        document.getElementById('coffeeSize').value = coffee.size;
+        document.getElementById('coffeeTime').value = coffee.time;
+        document.getElementById('coffeeNotes').value = coffee.notes || '';
+
+        document.getElementById('addCoffeeForm').style.display = 'block';
+        document.getElementById('addCoffeeForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
     hideAddForm() {
         document.getElementById('addCoffeeForm').style.display = 'none';
+        this.editingId = null;
         this.clearForm();
     }
 
@@ -50,7 +72,7 @@ class CoffeeTracker {
         document.getElementById('coffeeTime').value = timeString;
     }
 
-    addCoffee() {
+    saveCoffee() {
         const type = document.getElementById('coffeeType').value;
         const size = document.getElementById('coffeeSize').value;
         const time = document.getElementById('coffeeTime').value;
@@ -61,22 +83,39 @@ class CoffeeTracker {
             return;
         }
 
-        const coffee = {
-            id: Date.now(),
-            type,
-            size,
-            time,
-            notes,
-            date: new Date().toDateString()
-        };
+        if (this.editingId !== null) {
+            // Update existing entry
+            const index = this.coffeeData.findIndex(c => c.id === this.editingId);
+            if (index !== -1) {
+                this.coffeeData[index] = {
+                    ...this.coffeeData[index],
+                    type,
+                    size,
+                    time,
+                    notes
+                };
+            }
+            this.saveData();
+            this.updateDisplay();
+            this.hideAddForm();
+            this.showNotification('Coffee entry updated! ☕');
+        } else {
+            // Add new entry
+            const coffee = {
+                id: Date.now(),
+                type,
+                size,
+                time,
+                notes,
+                date: new Date().toDateString()
+            };
 
-        this.coffeeData.push(coffee);
-        this.saveData();
-        this.updateDisplay();
-        this.hideAddForm();
-        
-        // Show success message
-        this.showNotification('Coffee added successfully! ☕');
+            this.coffeeData.push(coffee);
+            this.saveData();
+            this.updateDisplay();
+            this.hideAddForm();
+            this.showNotification('Coffee added successfully! ☕');
+        }
     }
 
     deleteCoffee(id) {
@@ -141,6 +180,7 @@ class CoffeeTracker {
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <div class="coffee-time">${this.formatTime(coffee.time)}</div>
+                        <button class="edit-btn" onclick="tracker.showEditForm(${coffee.id})" title="Edit this entry" aria-label="Edit this entry">✎</button>
                         <button class="delete-btn" onclick="tracker.deleteCoffee(${coffee.id})" title="Delete this entry">×</button>
                     </div>
                 </div>
