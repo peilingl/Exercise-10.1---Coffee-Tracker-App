@@ -31,6 +31,22 @@ class CoffeeTracker {
             e.preventDefault();
             this.addCoffee();
         });
+
+        // Export data button
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            this.exportData();
+        });
+
+        // Import data button triggers hidden file input
+        document.getElementById('importBtn').addEventListener('click', () => {
+            document.getElementById('importFileInput').value = '';
+            document.getElementById('importFileInput').click();
+        });
+
+        // Import file input change
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+            this.importData(e);
+        });
     }
 
     showAddForm() {
@@ -189,14 +205,15 @@ class CoffeeTracker {
         localStorage.setItem('coffeeData', JSON.stringify(this.coffeeData));
     }
 
-    showNotification(message) {
+    showNotification(message, type = 'success') {
         // Create a simple notification
         const notification = document.createElement('div');
+        const bgColor = type === 'error' ? '#e17055' : '#4CAF50';
         notification.style.cssText = `
             position: fixed;
             top: 20px;
             right: 20px;
-            background: #4CAF50;
+            background: ${bgColor};
             color: white;
             padding: 15px 20px;
             border-radius: 10px;
@@ -248,6 +265,7 @@ class CoffeeTracker {
         link.download = 'coffee-data.json';
         link.click();
         URL.revokeObjectURL(url);
+        this.showNotification('Data exported successfully! ☕');
     }
 
     // Import data function
@@ -259,16 +277,29 @@ class CoffeeTracker {
         reader.onload = (e) => {
             try {
                 const importedData = JSON.parse(e.target.result);
-                if (Array.isArray(importedData)) {
-                    this.coffeeData = importedData;
-                    this.saveData();
-                    this.updateDisplay();
-                    this.showNotification('Data imported successfully!');
-                } else {
-                    throw new Error('Invalid data format');
+                if (!Array.isArray(importedData)) {
+                    throw new Error('Invalid data format: expected an array');
                 }
+                const requiredFields = ['id', 'type', 'size', 'time', 'date'];
+                const isValid = importedData.every(item =>
+                    item !== null &&
+                    typeof item === 'object' &&
+                    requiredFields.every(field => Object.prototype.hasOwnProperty.call(item, field)) &&
+                    (typeof item.id === 'number' || typeof item.id === 'string') && item.id !== '' &&
+                    typeof item.type === 'string' && item.type.trim() !== '' &&
+                    typeof item.size === 'string' && item.size.trim() !== '' &&
+                    typeof item.time === 'string' && item.time.trim() !== '' &&
+                    typeof item.date === 'string' && item.date.trim() !== ''
+                );
+                if (!isValid) {
+                    throw new Error('Invalid data format: missing required fields');
+                }
+                this.coffeeData = importedData;
+                this.saveData();
+                this.updateDisplay();
+                this.showNotification('Data imported successfully! ☕');
             } catch (error) {
-                alert('Error importing data. Please make sure the file is valid.');
+                this.showNotification('Error importing data. Please use a valid backup file.', 'error');
             }
         };
         reader.readAsText(file);
