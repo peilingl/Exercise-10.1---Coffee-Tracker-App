@@ -360,6 +360,65 @@ main {
     font-weight: 300;
 }
 
+/* Data Management */
+.data-management {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.data-management h3 {
+    color: #8b5a3c;
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+}
+
+.data-management-desc {
+    color: #666;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+}
+
+.data-management-controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.export-btn, .import-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.export-btn {
+    background: linear-gradient(135deg, #fdcb6e, #e17055);
+    color: white;
+}
+
+.export-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(225, 112, 85, 0.3);
+}
+
+.import-btn {
+    background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+    color: white;
+}
+
+.import-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(108, 92, 231, 0.3);
+}
+
 /* Footer */
 footer {
     text-align: center;
@@ -442,7 +501,8 @@ footer {
         grid-template-columns: 1fr;
     }
     
-    .add-btn, .reset-btn, .submit-btn, .cancel-btn {
+    .add-btn, .reset-btn, .submit-btn, .cancel-btn,
+    .export-btn, .import-btn {
         width: 100%;
         max-width: 200px;
     }
